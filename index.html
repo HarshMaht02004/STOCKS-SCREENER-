@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NSE EQUITY SCREENER — Fiscal Forum</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="grain"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark">FF</span>
+    <div class="brand-text">
+      <strong>FISCAL FORUM</strong>
+      <span>Equity Screener · NSE</span>
+    </div>
+    <span id="lastUpdatedBadge" class="last-updated-badge">⚡ Daily Ratio Refresh</span>
+  </div>
+  <nav class="topnav">
+    <button class="nav-btn active" data-view="screener">Screener</button>
+    <button class="nav-btn" data-view="watchlist">Watchlist <span id="wl-count" class="count-pill">0</span></button>
+    <button class="nav-btn" data-view="about">About the data</button>
+  </nav>
+</header>
+
+<main>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <img src="person.png" alt="" class="hero-portrait">
+    <h1 class="hero-tagline">Institutional-grade stock screening, built for every investor.</h1>
+  </div>
+  <div class="hero-stats" id="hero-stats">
+    <!-- filled by JS -->
+  </div>
+</section>
+
+<!-- SCREENER VIEW -->
+<section id="view-screener" class="view active">
+
+  <div class="control-deck">
+    <div class="search-row">
+      <input type="text" id="searchInput" placeholder="Search symbol, company name or ISIN…" autocomplete="off">
+      <select id="sortSelect">
+        <option value="name-asc">Name A→Z</option>
+        <option value="name-desc">Name Z→A</option>
+        <option value="sym-asc">Symbol A→Z</option>
+        <option value="listyear-desc">Newest listing</option>
+        <option value="listyear-asc">Oldest listing</option>
+        <option value="pe-asc">P/E low→high</option>
+        <option value="pe-desc">P/E high→low</option>
+        <option value="roe-desc">ROE% high→low</option>
+        <option value="roce-desc">ROCE% high→low</option>
+      </select>
+    </div>
+
+    <div class="filter-groups">
+      <div class="filter-group">
+        <span class="fg-label">Market cap tier</span>
+        <div class="chip-row" data-filter="tier">
+          <button class="chip" data-value="Large Cap">Large Cap</button>
+          <button class="chip" data-value="Mid Cap">Mid Cap</button>
+          <button class="chip" data-value="Small Cap">Small Cap</button>
+          <button class="chip" data-value="Micro Cap">Micro Cap</button>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <span class="fg-label">Broad market indices</span>
+        <div class="chip-row" data-filter="index">
+          <button class="chip" data-value="NIFTY50">NIFTY 50</button>
+          <button class="chip" data-value="NIFTYNEXT50">NIFTY NEXT 50</button>
+          <button class="chip" data-value="SENSEX30">SENSEX 30</button>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <span class="fg-label">Sectoral indices</span>
+        <div class="chip-row" data-filter="index">
+          <button class="chip" data-value="NIFTYBANK">NIFTY BANK</button>
+          <button class="chip" data-value="NIFTYFINANCE">NIFTY FINANCIAL SERVICES</button>
+          <button class="chip" data-value="NIFTYNBFC">NIFTY NBFC</button>
+          <button class="chip" data-value="NIFTYIT">NIFTY IT</button>
+          <button class="chip" data-value="NIFTYPHARMA">NIFTY PHARMA</button>
+          <button class="chip" data-value="NIFTYHEALTHCARE">NIFTY HEALTHCARE</button>
+          <button class="chip" data-value="NIFTYFMCG">NIFTY FMCG</button>
+          <button class="chip" data-value="NIFTYAUTO">NIFTY AUTO</button>
+          <button class="chip" data-value="NIFTYMETAL">NIFTY METAL</button>
+          <button class="chip" data-value="NIFTYENERGY">NIFTY ENERGY</button>
+          <button class="chip" data-value="NIFTYOILGAS">NIFTY OIL &amp; GAS</button>
+          <button class="chip" data-value="NIFTYPOWER">NIFTY POWER</button>
+          <button class="chip" data-value="NIFTYREALTY">NIFTY REALTY</button>
+          <button class="chip" data-value="NIFTYTELECOM">NIFTY TELECOM</button>
+          <button class="chip" data-value="NIFTYCHEMICALS">NIFTY CHEMICALS</button>
+          <button class="chip" data-value="NIFTYCEMENT">NIFTY CEMENT</button>
+          <button class="chip" data-value="NIFTYCAPGOODS">NIFTY CAPITAL GOODS</button>
+        </div>
+      </div>
+
+      <div id="indexWarning" class="index-warning hidden">⚠ You cannot select Nifty Indices on SENSEX-30</div>
+
+      <div class="filter-group">
+        <span class="fg-label">Ratio Filters <span class="fg-hint">(Leave blank for no limit)</span></span>
+        <div class="only-data-toggle">
+          <input type="checkbox" id="onlyWithDataCheckbox">
+          <label for="onlyWithDataCheckbox">Only show stocks with ratio data available</label>
+        </div>
+        <div class="range-filters">
+          <div class="range-field">
+            <label>P/E Ratio</label>
+            <div class="range-inputs">
+              <input type="number" id="peMin" placeholder="Min" step="any">
+              <span>to</span>
+              <input type="number" id="peMax" placeholder="Max" step="any">
+            </div>
+          </div>
+          <div class="range-field">
+            <label>ROE (%)</label>
+            <div class="range-inputs">
+              <input type="number" id="roeMin" placeholder="Min" step="any">
+              <span>to</span>
+              <input type="number" id="roeMax" placeholder="Max" step="any">
+            </div>
+          </div>
+          <div class="range-field">
+            <label>ROCE (%)</label>
+            <div class="range-inputs">
+              <input type="number" id="roceMin" placeholder="Min" step="any">
+              <span>to</span>
+              <input type="number" id="roceMax" placeholder="Max" step="any">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button id="clearFilters" class="clear-btn">Clear all filters ✕</button>
+    </div>
+  </div>
+
+  <div class="screener-callout">CLICK ON THE EQUITIES TO KNOW MORE …</div>
+
+  <div class="result-bar">
+    <span id="resultCount">— stocks</span>
+    <span class="result-bar-note">Click a row for full detail. Star to add to watchlist.</span>
+  </div>
+
+  <div class="table-wrap">
+    <table id="stockTable">
+      <thead>
+        <tr>
+          <th></th>
+          <th>Symbol</th>
+          <th>Company</th>
+          <th>Tier</th>
+          <th class="num-col">P/E</th>
+          <th class="num-col">ROE (%)</th>
+          <th class="num-col">ROCE (%)</th>
+          <th class="date-col">Listed</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+    <div id="emptyState" class="empty-state hidden">
+      <p>No stocks match this combination of filters.</p>
+      <button id="emptyClear" class="clear-btn">Clear filters</button>
+    </div>
+  </div>
+
+  <div class="pager" id="pager"></div>
+</section>
+
+<!-- WATCHLIST VIEW -->
+<section id="view-watchlist" class="view">
+  <div class="result-bar">
+    <span>Your watchlist</span>
+    <span class="result-bar-note">Stored locally in this browser only.</span>
+  </div>
+  <div class="table-wrap">
+    <table id="watchTable">
+      <thead>
+        <tr>
+          <th></th>
+          <th>Symbol</th>
+          <th>Company</th>
+          <th>Tier</th>
+          <th class="num-col">P/E</th>
+          <th class="num-col">ROE (%)</th>
+          <th class="num-col">ROCE (%)</th>
+          <th class="date-col">Listed</th>
+        </tr>
+      </thead>
+      <tbody id="watchBody"></tbody>
+    </table>
+    <div id="watchEmpty" class="empty-state">
+      <p>Nothing starred yet. Head to the Screener tab and tap the star on any row.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT VIEW -->
+<section id="view-about" class="view">
+  <div class="about-card">
+    <h2>About this data</h2>
+    <p><strong>Source:</strong> NSE Capital Market EQ-series security master, dated 21 Jul 2026 (<code>NSE_CM_security_21072026_EQ_only.xlsx</code>). Every row flagged as deleted (<code>DelFlg = Y</code>) or a placeholder <code>TEST</code> instrument has been dropped, leaving 3,746 live equity securities.</p>
+    <p><strong>What's genuinely in the source file:</strong> symbol, company name, ISIN, face value, market lot, listing date, and an NSE index-participation flag, plus flags for whether the security has ever paid a dividend, issued bonus shares, or done a rights issue.</p>
+    <p><strong>What's added from public knowledge, not the file:</strong> the security master carries no live price or market-cap figure, so exact market capitalisation can't be computed from it. Instead, each stock is placed into a tier —</p>
+    <ul>
+      <li><strong>Large Cap</strong> — Top 100 companies by market capitalization (constituents of NIFTY 100)</li>
+      <li><strong>Mid Cap</strong> — Companies ranked 101 to 250 by market capitalization (constituents of NIFTY Midcap 150)</li>
+      <li><strong>Small Cap</strong> — Companies ranked 251 to 500 by market capitalization (constituents of NIFTY Smallcap 250)</li>
+      <li><strong>Micro Cap</strong> — Companies ranked beyond top 500 by market capitalization</li>
+    </ul>
+    <p>Index membership is sourced directly from NSE's own index constituent lists, dated 22 Jul 2026: the NIFTY 50 and NIFTY Next 50 come from NSE's live market-watch exports, and the 14 sectoral indices — Bank, Financial Services, NBFC, IT, Healthcare, FMCG, Auto, Metal, Oil &amp; Gas, Power, Realty, Telecom, Chemicals, Cement, and Capital Goods — come from NSE's published <code>ind_nifty*list</code> index sheets. NIFTY Pharma, NIFTY Energy, and SENSEX 30 memberships are carried over from an earlier snapshot pending a refreshed source file. All index composition will drift as NSE rebalances semi-annually — treat it as a snapshot, not a live feed. For anything price-sensitive, cross-check against <a href="https://www.nseindia.com" target="_blank" rel="noopener">nseindia.com</a> before acting.</p>
+    <p class="disclaimer">This tool is for educational and research purposes only and is not investment advice.</p>
+  </div>
+</section>
+
+</main>
+
+<!-- DETAIL MODAL -->
+<div id="modalOverlay" class="modal-overlay hidden">
+  <div class="modal">
+    <button id="modalClose" class="modal-close">✕</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<footer>
+  <span>FISCAL FORUM — NSE Equity Screener</span>
+  <span>3,746 live EQ securities · snapshot 21 Jul 2026</span>
+</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
